@@ -1,19 +1,23 @@
 name: Refresh UT1
 on:
   schedule:
-    - cron: '23 3 * * 5'
+    - cron: '23 3 * * 5'   # Jumat 03:23 UTC (10:23 WIB)
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 refresh_ut1_earth_clock.py
-      - run: |
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           git diff --quiet index.html && exit 0
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git commit -m "Refresh UT1 and polar motion" index.html
           git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
